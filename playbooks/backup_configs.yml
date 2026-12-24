@@ -1,0 +1,45 @@
+---
+- name: Back up RouteGuard router configurations
+  hosts: routers
+  gather_facts: false
+  any_errors_fatal: true
+
+  vars:
+    backup_dir: "{{ playbook_dir }}/../reports/backups"
+
+  tasks:
+    - name: Create backup directory
+      ansible.builtin.file:
+        path: "{{ backup_dir }}"
+        state: directory
+        mode: "0700"
+      run_once: true
+
+    - name: Collect running configuration
+      become: true
+      ansible.builtin.command:
+        argv:
+          - docker
+          - exec
+          - "{{ container_name }}"
+          - vtysh
+          - -c
+          - show running-config
+      register: running_config
+      no_log: true
+      changed_when: false
+
+    - name: Validate collected configuration
+      ansible.builtin.assert:
+        that:
+          - running_config.stdout | trim | length > 0
+          - "'router ospf' in running_config.stdout_lines"
+          - "('hostname ' ~ (inventory_hostname | lower)) in running_config.stdout_lines"
+        fail_msg: "Invalid configuration from {{ inventory_hostname }}"
+
+    - name: Save router configuration
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../templates/running-config.j2"
+        dest: "{{ backup_dir }}/{{ inventory_hostname }}.conf"
+        mode: "0600"
+      diff: false

@@ -1,0 +1,16 @@
+all:
+  children:
+    routers:
+      hosts:
+        R1:
+          container_name: clab-routeguard-r1
+
+        R2:
+          container_name: clab-routeguard-r2
+
+        R3:
+          container_name: clab-routeguard-r3
+
+      vars:
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
