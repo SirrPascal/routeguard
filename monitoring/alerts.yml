@@ -1,0 +1,35 @@
+groups:
+  - name: routeguard-network-alerts
+
+    rules:
+      - alert: RouteGuardRouterUnhealthy
+        expr: routeguard_router_healthy == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Network validation failed on {{ $labels.router }}"
+
+      - alert: RouteGuardCollectionFailed
+        expr: routeguard_collection_success == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Telemetry unavailable for {{ $labels.router }}"
+
+      - alert: RouteGuardExporterDown
+        expr: up{job="routeguard"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "RouteGuard metrics exporter is unavailable"
+
+      - alert: RouteGuardTelemetryStale
+        expr: time() - routeguard_last_poll_timestamp_seconds > 60
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Telemetry is stale for {{ $labels.router }}"
