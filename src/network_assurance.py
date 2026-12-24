@@ -2,7 +2,9 @@
 
 import json
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from time import perf_counter
 
 from src.validate_inventory import load_inventory, validate_inventory
 
@@ -36,6 +38,25 @@ def collect_router_state(hostname):
     }
 
 
+def route_is_forwarding(route):
+    if not isinstance(route, dict):
+        return False
+
+    nexthops = route.get("nexthops", [])
+    return (
+        route.get("protocol") == "ospf"
+        and route.get("selected") is True
+        and route.get("installed") is True
+        and isinstance(nexthops, list)
+        and any(
+            isinstance(hop, dict)
+            and hop.get("active") is True
+            and hop.get("fib") is True
+            for hop in nexthops
+        )
+    )
+
+
 def validate_router_state(state, expected_loopbacks):
     neighbors = state["neighbors"].get("neighbors")
     if not isinstance(neighbors, dict):
@@ -63,15 +84,35 @@ def validate_router_state(state, expected_loopbacks):
             isinstance(entry, dict) for entry in entries
         ):
             raise InvalidRouterResponse(f"Unexpected route structure for {loopback}")
-        if not any(entry.get("protocol") == "ospf" for entry in entries):
+        if not entries:
             issues.append(f"Missing OSPF route: {loopback}")
+        elif not any(route_is_forwarding(entry) for entry in entries):
+            issues.append(f"OSPF route not forwarding: {loopback}")
 
     for router_id in sorted(set(neighbors) - expected_ids):
         issues.append(f"Unexpected OSPF neighbor: {router_id}")
     return issues
 
 
+def assess_router(device, devices):
+    hostname = device["hostname"]
+    # Each other router is a direct neighbor in the full-mesh lab.
+    expected_loopbacks = [
+        other["loopback"] for other in devices if other["hostname"] != hostname
+    ]
+    try:
+        state = collect_router_state(hostname)
+        issues = validate_router_state(state, expected_loopbacks)
+    except (subprocess.SubprocessError, ValueError, OSError) as error:
+        state = None
+        issues = [str(error)]
+
+    status = "FAIL" if issues else "PASS"
+    return hostname, {"status": status, "issues": issues, "state": state}
+
+
 def main():
+    start_time = perf_counter()
     devices = load_inventory()["devices"]
     if not devices:
         print("[FAIL] No devices in inventory")
@@ -79,35 +120,25 @@ def main():
     validate_inventory(devices)
 
     report = {}
-    failures = 0
-    for device in devices:
-        hostname = device["hostname"]
-        # Each other router is a direct neighbor in the full-mesh lab.
-        expected_loopbacks = [
-            other["loopback"] for other in devices if other["hostname"] != hostname
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        futures = [
+            executor.submit(assess_router, device, devices) for device in devices
         ]
-        try:
-            state = collect_router_state(hostname)
-            issues = validate_router_state(state, expected_loopbacks)
-        except (subprocess.SubprocessError, ValueError, OSError) as error:
-            state = None
-            issues = [str(error)]
+        for future in futures:
+            hostname, result = future.result()
+            report[hostname] = result
+            print(f"[{result['status']}] {hostname}")
+            for issue in result["issues"]:
+                print(f"  - {issue}")
 
-        status = "FAIL" if issues else "PASS"
-        if issues:
-            failures += 1
-
-        report[hostname] = {"status": status, "issues": issues, "state": state}
-        print(f"[{status}] {hostname}")
-        for issue in issues:
-            print(f"  - {issue}")
-
+    failures = sum(result["status"] == "FAIL" for result in report.values())
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text(json.dumps(report, indent=4) + "\n", encoding="utf-8")
 
     print(f"\nRouters checked: {len(devices)}")
     print(f"Healthy routers: {len(devices) - failures}")
     print(f"Unhealthy routers: {failures}")
+    print(f"Execution time: {perf_counter() - start_time:.3f} seconds")
     print(f"Report saved to: {REPORT_PATH}")
     return 1 if failures else 0
 

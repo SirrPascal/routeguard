@@ -3,6 +3,20 @@ from src.network_assurance import validate_router_state
 EXPECTED_LOOPBACKS = ["10.255.0.2/32", "10.255.0.3/32"]
 
 
+def sample_route():
+    return {
+        "protocol": "ospf",
+        "selected": True,
+        "installed": True,
+        "nexthops": [
+            {
+                "active": True,
+                "fib": True,
+            }
+        ],
+    }
+
+
 def sample_state():
     return {
         "neighbors": {
@@ -12,8 +26,8 @@ def sample_state():
             }
         },
         "routes": {
-            "10.255.0.2/32": [{"protocol": "ospf"}],
-            "10.255.0.3/32": [{"protocol": "ospf"}],
+            "10.255.0.2/32": [sample_route()],
+            "10.255.0.3/32": [sample_route()],
         },
     }
 
@@ -55,4 +69,36 @@ def test_unexpected_neighbor():
 
     assert validate_router_state(state, EXPECTED_LOOPBACKS) == [
         "Unexpected OSPF neighbor: 10.255.0.99"
+    ]
+
+
+def test_route_not_installed():
+    state = sample_state()
+    state["routes"]["10.255.0.2/32"][0]["installed"] = False
+    assert validate_router_state(state, EXPECTED_LOOPBACKS) == [
+        "OSPF route not forwarding: 10.255.0.2/32"
+    ]
+
+
+def test_route_not_selected():
+    state = sample_state()
+    state["routes"]["10.255.0.2/32"][0]["selected"] = False
+    assert validate_router_state(state, EXPECTED_LOOPBACKS) == [
+        "OSPF route not forwarding: 10.255.0.2/32"
+    ]
+
+
+def test_nexthop_not_in_fib():
+    state = sample_state()
+    state["routes"]["10.255.0.2/32"][0]["nexthops"][0]["fib"] = False
+    assert validate_router_state(state, EXPECTED_LOOPBACKS) == [
+        "OSPF route not forwarding: 10.255.0.2/32"
+    ]
+
+
+def test_wrong_routing_protocol():
+    state = sample_state()
+    state["routes"]["10.255.0.2/32"][0]["protocol"] = "bgp"
+    assert validate_router_state(state, EXPECTED_LOOPBACKS) == [
+        "OSPF route not forwarding: 10.255.0.2/32"
     ]
