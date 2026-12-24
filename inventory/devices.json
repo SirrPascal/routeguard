@@ -1,0 +1,22 @@
+{
+  "devices": [
+    {
+      "hostname": "R1",
+      "platform": "frr",
+      "role": "core",
+      "loopback": "10.255.0.1/32"
+    },
+    {
+      "hostname": "R2",
+      "platform": "frr",
+      "role": "distribution",
+      "loopback": "10.255.0.2/32"
+    },
+    {
+      "hostname": "R3",
+      "platform": "frr",
+      "role": "distribution",
+      "loopback": "10.255.0.3/32"
+    }
+  ]
+}
