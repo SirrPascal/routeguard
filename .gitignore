@@ -15,3 +15,6 @@ backups/
 logs/
 
 .DS_Store
+
+# Containerlab runtime files
+/clab-routeguard/
