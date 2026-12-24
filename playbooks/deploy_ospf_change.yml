@@ -1,0 +1,165 @@
+---
+- import_playbook: backup_configs.yml
+
+- name: Execute controlled OSPF change
+  hosts: R1
+  gather_facts: false
+
+  vars_files:
+    - ../inventory/change_plan.yml
+
+  vars:
+    project_root: "{{ playbook_dir }}/.."
+    python_bin: "{{ project_root }}/.venv/bin/python"
+
+  pre_tasks:
+    - name: Validate supported change scope
+      ansible.builtin.assert:
+        that:
+          - target_router == inventory_hostname
+          - container_name == 'clab-routeguard-r1'
+          - groups['routers'] | sort == ['R1', 'R2', 'R3']
+          - verification_prefix == '10.255.0.3/32'
+          - target_interface == 'eth2'
+          - desired_ospf_cost == 50
+
+    - name: Verify configuration compliance
+      ansible.builtin.command:
+        argv:
+          - "{{ python_bin }}"
+          - -m
+          - src.config_drift
+        chdir: "{{ project_root }}"
+      changed_when: false
+
+    - name: Verify network health
+      ansible.builtin.command:
+        argv:
+          - "{{ python_bin }}"
+          - -m
+          - src.network_assurance
+        chdir: "{{ project_root }}"
+      changed_when: false
+
+    - name: Verify original forwarding path
+      ansible.builtin.command:
+        argv:
+          - "{{ python_bin }}"
+          - -m
+          - src.verify_change
+          - "{{ container_name }}"
+          - "{{ target_interface }}"
+          - "{{ verification_prefix }}"
+          - default
+          - "{{ expected_before.metric }}"
+          - "{{ expected_before.next_hop }}"
+        chdir: "{{ project_root }}"
+      changed_when: false
+
+  tasks:
+    - name: Execute change transaction
+      block:
+        - name: Deploy OSPF interface cost
+          become: true
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - "{{ container_name }}"
+              - vtysh
+              - -c
+              - configure terminal
+              - -c
+              - "interface {{ target_interface }}"
+              - -c
+              - "ip ospf cost {{ desired_ospf_cost }}"
+          changed_when: true
+
+        - name: Verify new forwarding path
+          ansible.builtin.command:
+            argv:
+              - "{{ python_bin }}"
+              - -m
+              - src.verify_change
+              - "{{ container_name }}"
+              - "{{ target_interface }}"
+              - "{{ verification_prefix }}"
+              - "{{ desired_ospf_cost }}"
+              - "{{ expected_after.metric }}"
+              - "{{ expected_after.next_hop }}"
+            chdir: "{{ project_root }}"
+          register: verification
+          retries: 12
+          delay: 3
+          until: verification.rc == 0
+          changed_when: false
+
+        - name: Verify post-change network health
+          ansible.builtin.command:
+            argv:
+              - "{{ python_bin }}"
+              - -m
+              - src.network_assurance
+            chdir: "{{ project_root }}"
+          changed_when: false
+
+        - name: Run simulated failure check
+          ansible.builtin.assert:
+            that:
+              - not (simulate_failure | default(false) | bool)
+            fail_msg: "Simulated post-change failure"
+
+      rescue:
+        - name: Record failed validation
+          ansible.builtin.set_fact:
+            rejected_task: "{{ ansible_failed_task.name }}"
+
+      always:
+        - name: Restore original OSPF configuration
+          become: true
+          ansible.builtin.command:
+            argv:
+              - docker
+              - exec
+              - "{{ container_name }}"
+              - vtysh
+              - -c
+              - configure terminal
+              - -c
+              - "interface {{ target_interface }}"
+              - -c
+              - no ip ospf cost
+          changed_when: true
+
+        - name: Verify original forwarding path restored
+          ansible.builtin.command:
+            argv:
+              - "{{ python_bin }}"
+              - -m
+              - src.verify_change
+              - "{{ container_name }}"
+              - "{{ target_interface }}"
+              - "{{ verification_prefix }}"
+              - default
+              - "{{ expected_before.metric }}"
+              - "{{ expected_before.next_hop }}"
+            chdir: "{{ project_root }}"
+          register: restoration
+          retries: 12
+          delay: 3
+          until: restoration.rc == 0
+          changed_when: false
+
+        - name: Verify recovered network
+          ansible.builtin.command:
+            argv:
+              - "{{ python_bin }}"
+              - -m
+              - src.network_assurance
+            chdir: "{{ project_root }}"
+          changed_when: false
+
+    - name: Reject failed change after restoration
+      ansible.builtin.fail:
+        msg: "Change rejected at {{ rejected_task }}. Original path and health verified."
+      when: rejected_task is defined

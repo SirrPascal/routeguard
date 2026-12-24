@@ -1,0 +1,15 @@
+---
+target_router: R1
+target_interface: eth2
+
+desired_ospf_cost: 50
+
+verification_prefix: 10.255.0.3/32
+
+expected_before:
+  metric: 10
+  next_hop: 10.0.13.2
+
+expected_after:
+  metric: 20
+  next_hop: 10.0.12.2
