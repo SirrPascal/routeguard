@@ -1,0 +1,17 @@
+hostname {{ hostname }}
+!
+interface lo
+ ip address {{ loopback }}
+ ip ospf area 0.0.0.0
+ ip ospf passive
+!
+{% for interface in interfaces %}
+interface {{ interface.name }}
+ ip address {{ interface.address }}
+ ip ospf network point-to-point
+ ip ospf area 0.0.0.0
+!
+{% endfor %}
+router ospf
+ ospf router-id {{ router_id }}
+!

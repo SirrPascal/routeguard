@@ -4,19 +4,49 @@
       "hostname": "R1",
       "platform": "frr",
       "role": "core",
-      "loopback": "10.255.0.1/32"
+      "loopback": "10.255.0.1/32",
+      "interfaces": [
+        {
+          "name": "eth1",
+          "address": "10.0.12.1/30"
+        },
+        {
+          "name": "eth2",
+          "address": "10.0.13.1/30"
+        }
+      ]
     },
     {
       "hostname": "R2",
       "platform": "frr",
       "role": "distribution",
-      "loopback": "10.255.0.2/32"
+      "loopback": "10.255.0.2/32",
+      "interfaces": [
+        {
+          "name": "eth1",
+          "address": "10.0.12.2/30"
+        },
+        {
+          "name": "eth2",
+          "address": "10.0.23.1/30"
+        }
+      ]
     },
     {
       "hostname": "R3",
       "platform": "frr",
       "role": "distribution",
-      "loopback": "10.255.0.3/32"
+      "loopback": "10.255.0.3/32",
+      "interfaces": [
+        {
+          "name": "eth1",
+          "address": "10.0.13.2/30"
+        },
+        {
+          "name": "eth2",
+          "address": "10.0.23.2/30"
+        }
+      ]
     }
   ]
 }
