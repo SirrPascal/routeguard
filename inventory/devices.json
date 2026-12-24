@@ -36,7 +36,7 @@
       "hostname": "R3",
       "platform": "frr",
       "role": "distribution",
-      "loopback": "10.255.0.3/32",
+      "loopback": "10.255.0.2/32",
       "interfaces": [
         {
           "name": "eth1",
