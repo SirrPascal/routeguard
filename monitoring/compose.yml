@@ -1,0 +1,42 @@
+name: routeguard-monitoring
+
+services:
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:?Set PROMETHEUS_IMAGE}
+    container_name: routeguard-prometheus
+    network_mode: host
+    restart: unless-stopped
+
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=24h
+      - --storage.tsdb.retention.size=500MB
+      - --web.listen-address=127.0.0.1:9090
+
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: ${GRAFANA_IMAGE:?Set GRAFANA_IMAGE}
+    container_name: routeguard-grafana
+    network_mode: host
+    restart: unless-stopped
+
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set password}
+      GF_SERVER_HTTP_ADDR: "127.0.0.1"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provider.yml:/etc/grafana/provisioning/dashboards/routeguard.yml:ro
+      - ./grafana/dashboards:/etc/grafana/routeguard:ro
+      - ./grafana/datasource.yml:/etc/grafana/provisioning/datasources/routeguard.yml:ro
+
+volumes:
+  prometheus-data:
+  grafana-data:
