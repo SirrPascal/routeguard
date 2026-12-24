@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 490" width="1200" height="490" role="img" aria-labelledby="title desc">
+<title id="title">How OSPF rerouted traffic to R3</title>
+<desc id="desc">R1 normally forwards directly to R3 at cost 10. When the link fails, R1 reaches R3 through R2 at cost 20.</desc>
+<rect width="1200" height="490" rx="18" fill="#0c2031"/>
+<g font-family="Arial, sans-serif" fill="#f3f8fc">
+<path d="M600 44V446" stroke="#385067"/>
+<g transform="translate(0,0)">
+<text x="48" y="61" font-size="20" fill="#6ae4c6" font-weight="bold" letter-spacing="2">NORMAL OPERATION</text>
+<text x="48" y="108" font-size="35" font-weight="bold">Direct to R3 at cost 10</text>
+<path d="M104 338L300 193L496 338" fill="none" stroke="#526c82" stroke-width="4"/>
+<path d="M104 338H496" fill="none" stroke="#6ae4c6" stroke-width="8" />
+
+<circle cx="104" cy="338" r="42" fill="#16364b" stroke="#6ae4c6" stroke-width="3"/><text x="104" y="348" font-size="29" font-weight="bold" text-anchor="middle">R1</text>
+<circle cx="300" cy="193" r="42" fill="#16364b" stroke="#7191a6" stroke-width="3"/><text x="300" y="203" font-size="29" font-weight="bold" text-anchor="middle">R2</text>
+<circle cx="496" cy="338" r="42" fill="#16364b" stroke="#6ae4c6" stroke-width="3"/><text x="496" y="348" font-size="29" font-weight="bold" text-anchor="middle">R3</text>
+<text x="300" y="438" fill="#c0d6e3" font-size="24" text-anchor="middle">Next hop 10.0.13.2 on eth2</text>
+</g>
+<g transform="translate(600,0)">
+<text x="48" y="61" font-size="20" fill="#ffab8f" font-weight="bold" letter-spacing="2">DIRECT LINK DOWN</text>
+<text x="48" y="108" font-size="35" font-weight="bold">Via R2 at cost 20</text>
+<path d="M104 338L300 193L496 338" fill="none" stroke="#6ae4c6" stroke-width="8"/>
+<path d="M104 338H496" fill="none" stroke="#ffab8f" stroke-width="4" stroke-dasharray="10 10"/>
+<path d="M285 323l30 30m0-30l-30 30" stroke="#ffab8f" stroke-width="8"/>
+<circle cx="104" cy="338" r="42" fill="#16364b" stroke="#6ae4c6" stroke-width="3"/><text x="104" y="348" font-size="29" font-weight="bold" text-anchor="middle">R1</text>
+<circle cx="300" cy="193" r="42" fill="#16364b" stroke="#6ae4c6" stroke-width="3"/><text x="300" y="203" font-size="29" font-weight="bold" text-anchor="middle">R2</text>
+<circle cx="496" cy="338" r="42" fill="#16364b" stroke="#6ae4c6" stroke-width="3"/><text x="496" y="348" font-size="29" font-weight="bold" text-anchor="middle">R3</text>
+<text x="300" y="438" fill="#c0d6e3" font-size="24" text-anchor="middle">Next hop 10.0.12.2 on eth1</text>
+</g>
+</g></svg>

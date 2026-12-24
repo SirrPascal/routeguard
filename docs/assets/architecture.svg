@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="674" viewBox="0 0 1300 674" role="img" aria-labelledby="title desc">
+<title id="title">RouteGuard architecture</title>
+<desc id="desc">GitHub Actions checks the repository. The operator deploys generated configurations on the lab host. Three FRR routers provide state to Python assurance, Ansible backups and the Prometheus exporter. Grafana queries Prometheus.</desc>
+<defs><marker id="end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#407483"/></marker></defs>
+<rect width="1300" height="674" rx="18" fill="#f2f7f8"/>
+<g font-family="Arial, sans-serif" fill="#0c2031">
+<text x="42" y="60" font-size="34" font-weight="bold">RouteGuard architecture</text>
+<text x="42" y="106" font-size="22" fill="#395969">GitHub Actions checks the code. The operator runs the live changes on an isolated Linux host.</text>
+<g fill="none" stroke="#407483" stroke-width="3" marker-end="url(#end)">
+<path d="M270 213H349"/>
+<path d="M585 213H669"/>
+<path d="M905 213H989"/>
+<path d="M1115 255V309H206V360"/>
+<path d="M633 309V360"/>
+<path d="M1108 309V360"/>
+<path d="M206 452V508"/>
+<path d="M633 452V508"/>
+<path d="M1108 452V508"/>
+</g>
+<g transform="translate(42 167)"><rect width="228" height="88" rx="8" fill="#ffffff" stroke="#acc7cd"/><text x="114" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">JSON inventory</text><text x="114" y="65" font-size="20" text-anchor="middle" fill="#355262">Router addresses</text></g>
+<g transform="translate(354 167)"><rect width="231" height="88" rx="8" fill="#ffffff" stroke="#acc7cd"/><text x="115.5" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">Python + Jinja2</text><text x="115.5" y="65" font-size="20" text-anchor="middle" fill="#355262">FRR startup files</text></g>
+<g transform="translate(674 167)"><rect width="231" height="88" rx="8" fill="#ffffff" stroke="#acc7cd"/><text x="115.5" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">Containerlab</text><text x="115.5" y="65" font-size="20" text-anchor="middle" fill="#355262">Docker topology</text></g>
+<g transform="translate(994 167)"><rect width="248" height="88" rx="8" fill="#0c2031" stroke="#0c2031"/><text x="124" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#ffffff">FRRouting</text><text x="124" y="65" font-size="20" text-anchor="middle" fill="#a9ebdc">R1, R2 and R3</text></g>
+<g transform="translate(42 365)"><rect width="328" height="88" rx="8" fill="#ffffff" stroke="#acc7cd"/><text x="164" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">Python assurance</text><text x="164" y="65" font-size="20" text-anchor="middle" fill="#355262">Neighbors and forwarding</text></g>
+<g transform="translate(469 365)"><rect width="328" height="88" rx="8" fill="#ffffff" stroke="#acc7cd"/><text x="164" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">Ansible backups</text><text x="164" y="65" font-size="20" text-anchor="middle" fill="#355262">Running configurations</text></g>
+<g transform="translate(944 365)"><rect width="328" height="88" rx="8" fill="#ffffff" stroke="#acc7cd"/><text x="164" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">Python exporter</text><text x="164" y="65" font-size="20" text-anchor="middle" fill="#355262">Loopback port 9108</text></g>
+<g transform="translate(42 513)"><rect width="328" height="88" rx="8" fill="#d0f1e8" stroke="#acc7cd"/><text x="164" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">Health report</text><text x="164" y="65" font-size="20" text-anchor="middle" fill="#355262">Per-router status</text></g>
+<g transform="translate(469 513)"><rect width="328" height="88" rx="8" fill="#d0f1e8" stroke="#acc7cd"/><text x="164" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">Drift report</text><text x="164" y="65" font-size="20" text-anchor="middle" fill="#355262">Compare with baseline</text></g>
+<g transform="translate(944 513)"><rect width="328" height="88" rx="8" fill="#d0f1e8" stroke="#acc7cd"/><text x="164" y="36" font-size="23" font-weight="bold" text-anchor="middle" fill="#0c2031">Prometheus</text><text x="164" y="65" font-size="20" text-anchor="middle" fill="#355262">Alert rules and Grafana</text></g>
+<text x="42" y="648" font-size="19" fill="#395969">Arrows follow the data. The exporter reads router state. Only the Ansible canary changes the OSPF cost.</text>
+</g></svg>
